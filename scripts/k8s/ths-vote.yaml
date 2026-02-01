@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ths
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ths-vote
+  namespace: ths
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ths-vote
+  template:
+    metadata:
+      labels:
+        app: ths-vote
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: vote-html
+              mountPath: /usr/share/nginx/html/vote.html
+              subPath: vote.html
+      volumes:
+        - name: vote-html
+          configMap:
+            name: ths-vote-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ths-vote
+  namespace: ths
+spec:
+  type: LoadBalancer
+  selector:
+    app: ths-vote
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+
